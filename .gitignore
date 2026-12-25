@@ -10,3 +10,13 @@ model/
 search.py
 *.pkl
 .vscode/
+*.pt
+*.zip
+*.dat
+results/checkpoints/
+results/logs/
+data/MovieLens_1M/ml-1m/
+data/MovieLens_1M/*.csv
+data/MovieLens_1M/behaviors/
+data/TMall/
+data/Grocery_and_Gourmet_Food/behaviors/

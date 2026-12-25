@@ -1,154 +1,108 @@
-![logo](./docs/_static/logo2.0.png)
+# Based-on-ReChorus-to-achieve-RMBRec
+
+> **小组编号**：34 ｜ **小组成员**：邓江（24334025）、林梓槿（23305029）  
+> **仓库地址**：https://github.com/JIM-hub0728/Based-on-ReChorus-to-achieve-RMBRec
+
+本项目基于清华大学开源推荐算法框架 **ReChorus**，完整复现了 WWW 2026 论文 ***RMBRec: Robust Multi-Behavior Recommendation towards Target Behaviors***（[arXiv:2601.08705](https://arxiv.org/abs/2601.08705)），并在此基础上提出了改进模型 **`RMBRecPlus`（`RMBRec+`）**，在 ReChorus 自带数据集（`Grocery_and_Gourmet_Food`、`MovieLens_1M`）以及原生多行为电商数据集（`TMall`）上与同类通用推荐基线（`BPRMF`、`NeuMF`、`LightGCN`）进行了系统的对比、消融、超参敏感性与抗噪鲁棒性实验。
+
 ---
 
-![PyPI - Python Version](https://img.shields.io/badge/pyhton-3.10-blue) 
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-![GitHub repo size](https://img.shields.io/github/repo-size/THUwangcy/ReChorus) 
-[![arXiv](https://img.shields.io/badge/arXiv-ReChorus-%23B21B1B)](https://arxiv.org/abs/2405.18058)
+## 1. 核心新增文件结构
 
-
-ReChorus2.0 is a modular and task-flexible PyTorch library for recommendation, especially for research purpose. It aims to provide researchers a flexible framework to implement various recommendation tasks, compare different algorithms, and adapt to diverse and highly-customized data inputs. We hope ReChorus2.0 can serve as a more convinient and user-friendly tool for researchers, so as to form a "Chorus" of recommendation tasks and algorithms.
-
-The previous version of ReChorus can be found at [ReChorus1.0](https://github.com/THUwangcy/ReChorus/tree/ReChorus1.0)
-
-## What's New in ReChorus2.0:
-
-- **New Tasks**: Newly supporting the context-aware top-k recommendation and CTR prediction task. Newly supporting the Impression-based re-ranking task.
-- **New Models**: Adding Context-aware Recommenders and Impression-based Re-ranking Models. Listed below.
-- **New dataset format**: Supporting various contextual feature input. Customizing candidate item lists in training and evaluation. Supporting variable length positive and negative samples.
-- **Task Flexible**: Each model can serve for different tasks, and task switching is conveniently achieved by altering *model mode*.
-  
-
-This framework is especially suitable for researchers to choose or implement desired experimental settings, and compare algorithms under the same setting. The characteristics of our framework can be summarized as follows:
-
-- **Modular**: primary functions modularized into distinct components: runner, model, and reader, facilitating code comprehension and integration of new features.
-  
-- **Swift**: concentrate on your model design ***in a single file*** and implement new models quickly.
-
-- **Efficient**: multi-thread batch preparation, special implementations for the evaluation, and around 90% GPU utilization during training for deep models.
-
-- **Flexible**: implement new readers or runners for different datasets and experimental settings, and each model can be assigned with specific helpers.
-
-## Structure
-
-Generally, ReChorus decomposes the whole process into three modules:
-
-- [Reader](https://github.com/THUwangcy/ReChorus/tree/master/src/helpers/BaseReader.py): read dataset into DataFrame and append necessary information to each instance
-- [Runner](https://github.com/THUwangcy/ReChorus/tree/master/src/helpers/BaseRunner.py): control the training process and model evaluation, including evaluation metrics.
-- [Model](https://github.com/THUwangcy/ReChorus/tree/master/src/models/BaseModel.py): define how to generate output (predicted labels or ranking scores) and prepare batches.
-
-![logo](./docs/_static/module_new.png)
-
-## Requirements & Getting Started
-See in the doc for [Requirements & Getting Started](https://github.com/THUwangcy/ReChorus/tree/master/docs/Getting_Started.md).
-
-## Tasks & Settings
-
-The tasks & settings are listed below
-
-<table>
-<tr><th> Tasks </th><th> Runner </th><th> Metrics </th><th> Loss Functions</th><th> Reader </th><th> BaseModel </th><th> Models</th><th> Model Modes </th></tr>
-<tr><td rowspan="3"> Top-k Recommendation </td><td rowspan="3"> BaseRunner </td><td rowspan="3"> HitRate NDCG </td><td rowspan="3"> BPR </td><td> BaseReader </td><td> BaseModel.GeneralModel </td><td> general </td><td> '' </td></tr>
-<tr><td> SeqReader </td><td> BaseModel.SequentialModel </td><td> sequential </td><td> '' </td></tr>
-<tr><td> ContextReader </td><td> BaseContextModel.ContextModel </td><td> context </td><td> 'TopK' </td></tr>
-<tr><td> CTR Prediction </td><td> CTRRunner </td><td> AUC Logloss </td><td> BPR, BCE </td><td> ContextReader </td><td> BaseContextModel.ContextCTRModel </td><td> context </td><td> 'CTR' </td></tr>
-<tr><td rowspan="4"> Impression-based Ranking </td><td rowspan="4"> ImpressionRunner </td><td rowspan="4"> HitRate NDCG MAP </td><td rowspan="4"> List-level BPR, Listnet loss, Softmax cross entropy loss, Attention rank </td><td> ImpressionReader </td><td> BaseImpressionModel.ImpressionModel </td><td> general </td><td> 'Impression' </td></tr>
-<tr><td> ImpressionSeqReader </td><td> BaseImpressionModel.ImpressionSeqModel </td><td> sequential </td><td> 'Impression' </td></tr>
-<tr><td> ImpressionReader </td><td> BaseRerankerModel.RerankModel </td><td> reranker </td><td> 'General' </td></tr>
-<tr><td> ImpressionSeqReader </td><td> BaseRerankerModel.RerankSeqModel </td><td> reranker </td><td> 'Sequential' </td></tr>
-</table>
-
-
-## Arguments
-See in the doc for [Main Arguments](https://github.com/THUwangcy/ReChorus/tree/master/docs/Main_Arguments.md).
-
-## Models
-See in the doc for [Supported Models](https://github.com/THUwangcy/ReChorus/tree/master/docs/Supported_Models.md).
-
-Experimental results and corresponding configurations are shown in [Demo Script Results](https://github.com/THUwangcy/ReChorus/tree/master/docs/demo_scripts_results/README.md).
-
-
-## Citation
-
-**If you find ReChorus is helpful to your research, please cite either of the following papers. Thanks!**
-
-```
-@inproceedings{li2024rechorus2,
-  title={ReChorus2. 0: A Modular and Task-Flexible Recommendation Library},
-  author={Li, Jiayu and Li, Hanyu and He, Zhiyu and Ma, Weizhi and Sun, Peijie and Zhang, Min and Ma, Shaoping},
-  booktitle={Proceedings of the 18th ACM Conference on Recommender Systems},
-  pages={454--464},
-  year={2024}
-}
-```
-```
-@inproceedings{wang2020make,
-  title={Make it a chorus: knowledge-and time-aware item modeling for sequential recommendation},
-  author={Wang, Chenyang and Zhang, Min and Ma, Weizhi and Liu, Yiqun and Ma, Shaoping},
-  booktitle={Proceedings of the 43rd International ACM SIGIR Conference on Research and Development in Information Retrieval},
-  pages={109--118},
-  year={2020}
-}
-```
-```
-@article{王晨阳2021rechorus,
-  title={ReChorus: 一个综合, 高效, 易扩展的轻量级推荐算法框架},
-  author={王晨阳 and 任一 and 马为之 and 张敏 and 刘奕群 and 马少平},
-  journal={软件学报},
-  volume={33},
-  number={4},
-  pages={0--0},
-  year={2021}
-}
+```text
+ReChorus/
+├── data/
+│   ├── prepare_multibehavior.py        # 三数据集多行为统一预处理脚本（零测试泄露）
+│   ├── Grocery_and_Gourmet_Food/       # ReChorus 自带数据集 + behaviors/ (substitute, complement, buy)
+│   ├── MovieLens_1M/                   # ReChorus 自带数据集 + behaviors/ (low_rate, mid_rate, like)
+│   └── TMall/                          # 原论文原生多行为数据集 + behaviors/ (click, collect, cart, buy)
+├── src/
+│   ├── helpers/
+│   │   └── MBReader.py                 # 继承 BaseReader 的多行为数据读取器（支持 --noise_ratio 注入）
+│   └── models/general/
+│       ├── RMBRec.py                   # RMBRec (WWW 2026) ReChorus 忠实复现（LightGCN + RRM + ORM）
+│       └── RMBRecPlus.py               # 创新改进版 RMBRec+（TACAF 余弦门控 + 双侧对齐感知 AD-RRM）
+├── run_all_experiments.py              # 一键批量实验脚本（主对比 / 消融 / 超参 / 抗噪）
+└── results/
+    ├── experiment_results.json         # 全量实验结果汇总
+    ├── generate_plots.py               # 论文级可视化图表绘制脚本
+    └── figures/                        # 生成的 6 张实验分析图
 ```
 
-This is also our public implementation for the following papers (codes and datasets to reproduce the results can be found at corresponding branch):
+---
 
+## 2. 环境配置
 
-- *Chenyang Wang, Min Zhang, Weizhi Ma, Yiqun Liu, and Shaoping Ma. [Make It a Chorus: Knowledge- and Time-aware Item Modeling for Sequential Recommendation](http://www.thuir.cn/group/~mzhang/publications/SIGIR2020Wangcy.pdf). In SIGIR'20.*
+推荐环境（已实测通过）：
+- Python 3.10+ / PyTorch 2.5.1 + CUDA 12.x（NVIDIA RTX 4060 Laptop GPU）
+- 依赖包：`numpy`, `pandas`, `scipy`, `scikit-learn`, `tqdm`, `matplotlib`
 
 ```bash
-git clone -b SIGIR20 https://github.com/THUwangcy/ReChorus.git
+pip install -r requirements.txt
 ```
 
-- *Chenyang Wang, Weizhi Ma, Min Zhang, Chong Chen, Yiqun Liu, and Shaoping Ma. [Towards Dynamic User Intention: Temporal Evolutionary Effects of Item Relations in Sequential Recommendation](https://chenchongthu.github.io/files/TOIS-KDA-wcy.pdf). In TOIS'21.*
+---
+
+## 3. 快速复现指南
+
+### 3.1 数据准备
 
 ```bash
-git clone -b TOIS21 https://github.com/THUwangcy/ReChorus.git
+python data/prepare_multibehavior.py
 ```
 
-- *Chenyang Wang, Weizhi Ma, Chong, Chen, Min Zhang, Yiqun Liu, and Shaoping Ma. [Sequential Recommendation with Multiple Contrast Signals](https://dl.acm.org/doi/pdf/10.1145/3522673). In TOIS'22.*
+该脚本将在保留 ReChorus 原始留一法（Leave-One-Out）评测划分的基础上，为 3 个数据集生成 `behaviors/` 多行为交互文件，并显式过滤 `dev/test` 交互以确保零数据泄露。
+
+### 3.2 单模型训练命令
 
 ```bash
-git clone -b TOIS22 https://github.com/THUwangcy/ReChorus.git
+cd src
+
+# 基线模型（LightGCN / BPRMF / NeuMF）
+python main.py --model_name LightGCN --dataset Grocery_and_Gourmet_Food --path ../data/ --gpu 0 --emb_size 64 --n_layers 2 --batch_size 1024 --l2 1e-5 --num_workers 0
+
+# 复现模型 RMBRec (REx 风险方差 + 目标锚定 RRM)
+python main.py --model_name RMBRec --dataset TMall --path ../data/ --gpu 0 --emb_size 64 --n_layers 2 --batch_size 2048 --lambda_cl 0.05 --penalty_irm_coeff 0.2 --temperature 0.2 --irm_mode rex --reg_coeff 1e-4 --num_workers 0
+
+# 创新改进模型 RMBRec+ (TACAF + AD-RRM)
+python main.py --model_name RMBRecPlus --dataset TMall --path ../data/ --gpu 0 --emb_size 64 --n_layers 2 --batch_size 2048 --lambda_cl 0.05 --penalty_irm_coeff 0.2 --temperature 0.2 --irm_mode rex --reg_coeff 1e-4 --item_cl_weight 0.15 --aux_bpr_weight 0.15 --fusion_temp 2.5 --num_workers 0
 ```
 
-- *Chenyang Wang, Zhefan Wang, Yankai Liu, Yang Ge, Weizhi Ma, Min Zhang, Yiqun Liu, Junlan Feng, Chao Deng, and Shaoping Ma. [Target Interest Distillation for Multi-Interest Recommendation](). In CIKM'22.*
+### 3.3 一键全量实验与绘图
 
 ```bash
-git clone -b CIKM22 https://github.com/THUwangcy/ReChorus.git
+python run_all_experiments.py main       # 3 个数据集 × 5 模型主对比实验
+python run_all_experiments.py ablation   # 消融实验
+python run_all_experiments.py hyper      # 超参敏感性与 ORM 变体 (REx/IRMv1/IRMv2)
+python run_all_experiments.py noise      # 辅助行为噪声鲁棒性实验
+python results/generate_plots.py         # 生成 6 张实验分析图
 ```
 
-## Contact
+---
 
-**ReChorus 1.0**: Chenyang Wang (THUwangcy@gmail.com)
+## 4. 主对比实验结果（Test Set）
 
-**ReChorus 2.0**: Jiayu Li (lijiayu997@gmail.com), Hanyu Li (l-hy12@outlook.com)
+| 数据集 | 模型 | HR@5 | NDCG@5 | HR@10 | NDCG@10 | HR@20 | NDCG@20 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **Grocery** (ReChorus 自带) | NeuMF | 0.2540 | 0.1719 | 0.3564 | 0.2053 | 0.4296 | 0.2238 |
+| | LightGCN | 0.3545 | 0.2398 | 0.4842 | 0.2820 | 0.6070 | 0.3130 |
+| | BPRMF | 0.3695 | 0.2537 | **0.4916** | 0.2935 | 0.6083 | 0.3230 |
+| | **RMBRec (复现)** | 0.3658 | 0.2672 | 0.4728 | 0.3017 | 0.5951 | 0.3325 |
+| | **RMBRec+ (创新)** | **0.3782** | **0.2749** | 0.4878 | **0.3104** | **0.6102** | **0.3413** |
+| **MovieLens-1M** (ReChorus 自带) | NeuMF | 0.3031 | 0.2023 | 0.4533 | 0.2505 | 0.6329 | 0.2958 |
+| | LightGCN | 0.3421 | 0.2273 | 0.5040 | 0.2795 | 0.6846 | 0.3251 |
+| | BPRMF | 0.4455 | 0.3027 | 0.6253 | 0.3607 | 0.7990 | 0.4047 |
+| | **RMBRec (复现)** | 0.5017 | 0.3457 | 0.6727 | 0.4011 | 0.8238 | 0.4395 |
+| | **RMBRec+ (创新)** | **0.5124** | **0.3544** | **0.6896** | **0.4120** | **0.8351** | **0.4488** |
+| **TMall** (原生多行为) | NeuMF | 0.1972 | 0.1318 | 0.3036 | 0.1659 | 0.4418 | 0.2007 |
+| | LightGCN | 0.2750 | 0.1899 | 0.3955 | 0.2287 | 0.5499 | 0.2676 |
+| | BPRMF | 0.2968 | 0.2105 | 0.4134 | 0.2481 | 0.5624 | 0.2856 |
+| | **RMBRec (复现)** | 0.4182 | 0.3101 | 0.5425 | 0.3503 | 0.6815 | 0.3854 |
+| | **RMBRec+ (创新)** | **0.4336** | **0.3217** | **0.5591** | **0.3622** | **0.6977** | **0.3972** |
 
-<!-- MARKDOWN LINKS & IMAGES -->
+---
 
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
+## 5. 致谢与参考
 
-[contributors-shield]: https://img.shields.io/github/contributors/othneildrew/Best-README-Template.svg?style=flat-square
-[contributors-url]: https://github.com/othneildrew/Best-README-Template/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/othneildrew/Best-README-Template.svg?style=flat-square
-[forks-url]: https://github.com/othneildrew/Best-README-Template/network/members
-[stars-shield]: https://img.shields.io/github/stars/othneildrew/Best-README-Template.svg?style=flat-square
-[stars-url]: https://github.com/othneildrew/Best-README-Template/stargazers
-[issues-shield]: https://img.shields.io/github/issues/othneildrew/Best-README-Template.svg?style=flat-square
-[issues-url]: https://github.com/othneildrew/Best-README-Template/issues
-[license-shield]: https://img.shields.io/github/license/othneildrew/Best-README-Template.svg?style=flat-square
-[license-url]: https://github.com/othneildrew/Best-README-Template/blob/master/LICENSE.txt
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=flat-square&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/othneildrew
-[product-screenshot]: images/screenshot.png
+- **ReChorus**: Wang et al., *ReChorus: 综合高效易扩展的轻量级推荐算法框架*, 软件学报 2022. ([GitHub](https://github.com/THUwangcy/ReChorus))
+- **RMBRec**: Cai et al., *RMBRec: Robust Multi-Behavior Recommendation towards Target Behaviors*, WWW 2026. ([GitHub](https://github.com/miaomiao-cai2/RMBRec))
