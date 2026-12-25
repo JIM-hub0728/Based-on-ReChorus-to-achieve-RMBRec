@@ -1,6 +1,6 @@
 # Based-on-ReChorus-to-achieve-RMBRec
 
-> **小组编号**：34 ｜ **小组成员**：邓江（24334025）、林梓槿（23305029）  
+> **小组编号**：50 ｜ **小组成员**：邓江（24334025）、林梓槿（23305029）  
 > **仓库地址**：https://github.com/JIM-hub0728/Based-on-ReChorus-to-achieve-RMBRec
 
 本项目基于清华大学开源推荐算法框架 **ReChorus**，完整复现了 WWW 2026 论文 ***RMBRec: Robust Multi-Behavior Recommendation towards Target Behaviors***（[arXiv:2601.08705](https://arxiv.org/abs/2601.08705)），并在此基础上提出了改进模型 **`RMBRecPlus`（`RMBRec+`）**，在 ReChorus 自带数据集（`Grocery_and_Gourmet_Food`、`MovieLens_1M`）以及原生多行为电商数据集（`TMall`）上与同类通用推荐基线（`BPRMF`、`NeuMF`、`LightGCN`）进行了系统的对比、消融、超参敏感性与抗噪鲁棒性实验。
